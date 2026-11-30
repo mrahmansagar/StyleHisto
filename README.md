@@ -175,6 +175,24 @@ python3 train_cycleGAN.py --help
 ```
 
 
+### Testing trained model
+
+Test a trained model using `test_model.py`:
+Test directory can be patches to be tested in a folder or a full images. Change the mode while running accordingly. 
+
+```bash
+python3 test_model.py \
+    --src_dir "/path/to/source/images" \ 
+    --model_path "path/to/trained/model.h5" \
+    --output_dir "./training_output" \
+    --mode full
+```
+Get the full list of arguments by 
+```bash
+python3 test_model.py --help
+```
+
+
 ### Elastic Registration
 
 Run the elastic registration script to register target histology images against a reference:
