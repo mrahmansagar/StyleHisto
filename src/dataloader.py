@@ -1,3 +1,4 @@
+import numpy as np
 from tfgans import utils
 
 def load_data(
@@ -70,3 +71,38 @@ def scale_paired_data(src_data, tar_data, min_pix_val=0, max_pix_val=255, final_
     return src_scaled, tar_scaled
 
 
+def pad_image_to_patch_size(image, patch_size, pad_mode='end'):
+    """Pad image with mirroring to make it divisible by patch_size.
+
+    Args:
+        image (ndarray): Input image, shape (H, W) or (H, W, C).
+        patch_size (int): Patch size to make divisible by.
+        pad_mode (str): 'end' to pad only bottom/right, 'both' to pad evenly.
+
+    Returns:
+        padded_image (ndarray): Padded image with the same dtype as input.
+    """
+    if not isinstance(image, np.ndarray):
+        raise TypeError("Input 'image' must be a NumPy ndarray.")
+
+    h, w = image.shape[:2]
+    pad_h = (patch_size - h % patch_size) % patch_size
+    pad_w = (patch_size - w % patch_size) % patch_size
+
+    if pad_mode == 'end':
+        pad_top, pad_bottom = 0, pad_h
+        pad_left, pad_right = 0, pad_w
+    elif pad_mode == 'both':
+        pad_top = pad_h // 2
+        pad_bottom = pad_h - pad_top
+        pad_left = pad_w // 2
+        pad_right = pad_w - pad_left
+    else:
+        raise ValueError("pad_mode must be either 'end' or 'both'.")
+
+    padding = ((pad_top, pad_bottom), (pad_left, pad_right))
+    if image.ndim == 3:
+        padding += ((0, 0),)
+
+    padded_image = np.pad(image, padding, mode='reflect')
+    return padded_image.astype(image.dtype)

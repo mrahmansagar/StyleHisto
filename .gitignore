@@ -221,5 +221,9 @@ __marimo__/
 
 data/*
 training_output/*
+notebooks/*
+
+# manduca project specific
+manduca/*
 
 
