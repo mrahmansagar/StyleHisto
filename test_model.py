@@ -45,6 +45,24 @@ def parse_args():
     return parser.parse_args()
 
 
+def get_output_path(output_dir, file_name):
+    base, ext = os.path.splitext(file_name)
+    path = os.path.join(output_dir, file_name)
+
+    if os.path.exists(path):
+        counter = 1
+        while True:
+            candidate = os.path.join(output_dir, f"{base}_{counter}{ext}")
+            if not os.path.exists(candidate):
+                print(
+                    f"Warning: file with same name already exists. "
+                    f"Saving as {os.path.basename(candidate)}"
+                )
+                return candidate
+            counter += 1
+
+    return path
+
 def main():
     args = parse_args()
 
@@ -77,8 +95,8 @@ def main():
         for a_patch, name in tqdm(zip(gen_patches, patch_names),  total=len(patch_names), desc="Generating patches"):
             file_name, _ = os.path.splitext(name)
             file_name_we = f"gen_{file_name}.tif"
-            
-            tifffile.imwrite(os.path.join(args.output_dir, file_name_we), np.rint(a_patch*255).astype(np.uint8))
+            tifffile.imwrite(get_output_path(args.output_dir, file_name_we), np.rint(a_patch*255).astype(np.uint8))
+            # tifffile.imwrite(os.path.join(args.output_dir, file_name_we), np.rint(a_patch*255).astype(np.uint8))
 
 
     if args.mode == "full":
@@ -113,7 +131,8 @@ def main():
 
             file_name, _ = os.path.splitext(name)
             file_name_we = f"gen_{file_name}.tif"
-            tifffile.imwrite(os.path.join(args.output_dir, file_name_we), np.rint(gen_img*255).astype(np.uint8))
+            tifffile.imwrite(get_output_path(args.output_dir, file_name_we), np.rint(gen_img*255).astype(np.uint8))
+            # tifffile.imwrite(os.path.join(args.output_dir, file_name_we), np.rint(gen_img*255).astype(np.uint8))
 
 
 if __name__ == "__main__":
