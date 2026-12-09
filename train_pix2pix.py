@@ -134,7 +134,17 @@ def parse_args():
                         type=str, 
                         default="./training_output", 
                         help="Directory to save checkpoints and logs")
+
+    parser.add_argument("--checkpoint_interval",
+                            type=int,
+                            default=1,
+                            help="Interval (epochs) to save checkpoints")
     
+    parser.add_argument("--checkpoint_dir",
+                        type=str, 
+                        default=None, 
+                        help="Directory to load checkpoints from (if resuming training)")
+
 
     return parser.parse_args()
 
@@ -199,6 +209,8 @@ def main():
         batch_size=args.batch_size,
         epochs=args.epochs,
         summary_interval=args.summary_interval,
+        checkpoint_interval=args.checkpoint_interval,
+        resume_from = args.checkpoint_dir,
         name=output_dir,
     )
 
